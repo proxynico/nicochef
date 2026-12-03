@@ -1,6 +1,7 @@
 """Assemble the selected library for the browser. Raw uploads stay in the library."""
 
 import json
+import os
 
 if __package__:
     from .library_data import ROOT, documents, library_root, optional_document
@@ -18,4 +19,5 @@ def catalog(root):
 if __name__ == "__main__":
     output = ROOT / ".chef-build/catalog.json"
     output.parent.mkdir(exist_ok=True)
-    output.write_text(json.dumps(catalog(library_root()), ensure_ascii=False))
+    collection = {"fromDatabase": True} if os.environ.get("CHEF_CATALOG") == "d1" else catalog(library_root())
+    output.write_text(json.dumps(collection, ensure_ascii=False))

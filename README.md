@@ -40,8 +40,8 @@ With a coding assistant in this checkout, try â€œTurn this recipe into a draftâ€
 Install [Bun](https://bun.sh/) and Python 3.11 or later. To draw recipe previews, install [ImageMagick](https://imagemagick.org/) with the `magick` command. On Ubuntu, install `librsvg2-bin` as well.
 
 ~~~sh
-git clone https://github.com/proxynico/nicochef-framework.git
-cd nicochef-framework
+git clone https://github.com/proxynico/nicochef.git
+cd nicochef
 bun install --frozen-lockfile
 bun run dev
 ~~~
@@ -71,6 +71,21 @@ Anyone who can open a hosted build can read the recipes included in it. Choose t
 | `PORT` | Local development port | `3000` |
 
 Git ignores the default library, generated catalog and built site. Back up the library separately. To use an existing collection, set `CHEF_LIBRARY` before importing, running the development server or building.
+
+### Cloudflare D1
+
+To serve a private database on Cloudflare Pages, bind it to production as `CHEF_DB`, set the production build variable `CHEF_CATALOG=d1`, and build with `bun run release`. The site reads the approved recipes and preparation groups when a visitor opens it. Previews and local installations use their own collection.
+
+To populate a new database from a local library, choose it explicitly and run:
+
+~~~sh
+export CHEF_LIBRARY=/path/to/your/library
+python3 scripts/d1_library.py prepare --previous empty --output /tmp/cookbook-import.sql
+wrangler d1 execute YOUR_DATABASE --remote --file /tmp/cookbook-import.sql
+rm /tmp/cookbook-import.sql
+~~~
+
+For later updates, run `python3 scripts/d1_library.py fetch YOUR_DATABASE /path/to/new-library` while signed in with Wrangler. Set `CHEF_LIBRARY` to the downloaded folder, regenerate the diagram previews with `python3 scripts/diagrams.py`, and add or edit recipes there. Pass the revision printed by `fetch` to `--previous`. The import replaces the full collection and refuses an outdated revision. Keep the SQL file private. Diagram previews are generated from the recipe records.
 
 ## Development
 
