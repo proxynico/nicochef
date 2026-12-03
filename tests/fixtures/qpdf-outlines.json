@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "outlines": [
+    {
+      "title": "Test notebook",
+      "destpageposfrom1": 1,
+      "kids": [
+        {
+          "title": "breakfast",
+          "destpageposfrom1": 2,
+          "kids": [
+            {
+              "title": "herb-toast",
+              "destpageposfrom1": 4,
+              "kids": []
+            }
+          ]
+        },
+        {
+          "title": "dessert",
+          "destpageposfrom1": 8,
+          "kids": [
+            {
+              "title": "mint tea",
+              "destpageposfrom1": 9,
+              "kids": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Copyright",
+      "destpageposfrom1": 12,
+      "kids": []
+    }
+  ]
+}

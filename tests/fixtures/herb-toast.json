@@ -1,0 +1,16 @@
+{
+  "id": "herb-toast",
+  "title": "Herb Toast",
+  "categories": ["sandwiches", "sides"],
+  "servings": "4",
+  "yield": "Serves 4",
+  "time": {"prep": "2 minutes", "cook": "5 minutes"},
+  "author": "Test Kitchen",
+  "source": {"kind": "text", "title": "Kitchen notebook"},
+  "diagram": "/diagrams/herb-toast.png",
+  "ingredients": ["4 slices bread", "2 tsp olive oil", "1 tsp chopped herbs"],
+  "columns": [
+    {"actions": [{"rows": [0, 0], "label": "Toast the bread for 5 minutes"}, {"rows": [1, 2], "label": "Mix oil and herbs"}]},
+    {"actions": [{"rows": [0, 2], "label": "Brush each slice with herb oil"}]}
+  ]
+}

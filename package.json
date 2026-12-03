@@ -1,0 +1,22 @@
+{
+  "name": "nico-cookbook",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "bin/dev",
+    "test": "python3 scripts/generate_catalog.py && bun test --bail --coverage",
+    "validate:content": "python3 scripts/validate_content.py",
+    "render:check": "python3 scripts/diagrams.py --check",
+    "recipe:preview": "python3 scripts/add_recipe.py preview",
+    "recipe:publish": "python3 scripts/add_recipe.py publish",
+    "build": "python3 scripts/generate_catalog.py && rm -rf dist && bun build ./index.html --outdir ./dist --minify",
+    "release": "bun run validate:content && bun run build",
+    "check": "bun run test && python3 -m unittest discover -s tests -p '*_test.py' && bun run validate:content && bun run render:check && bun run build"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4"
+  }
+}

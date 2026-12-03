@@ -1,0 +1,15 @@
+version: 2
+
+# Security fixes only: a zero pull-request limit stops version updates, and
+# Dependabot still opens its security updates, grouped into one pull request.
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      bun-security:
+        applies-to: security-updates
+        patterns:
+          - "*"

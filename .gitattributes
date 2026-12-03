@@ -1,0 +1,5 @@
+# The maintained installation has private release instructions. The framework export does not need them.
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/.agents export-ignore
+/.claude export-ignore

@@ -1,0 +1,5 @@
+[test]
+# `bun run test` turns coverage on, so a single-file `bun test <file>` skips the floor.
+# Bun applies the floor to each file, so it starts at the lowest file's measure. It only
+# rises: when coverage improves, raise it to the new lowest measure minus one point.
+coverageThreshold = { lines = 0.86, functions = 0.90 }

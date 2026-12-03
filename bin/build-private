@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Build a hosted installation from a read-only GitHub recipe collection.
+set -euo pipefail
+: "${CHEF_LIBRARY_REPOSITORY:?Set the SSH URL of the recipe collection}"
+: "${CHEF_LIBRARY_DEPLOY_KEY:?Set the read-only key for the recipe collection}"
+[[ "$CHEF_LIBRARY_REPOSITORY" =~ ^git@github\.com:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git$ ]] || {
+  echo "Expected a GitHub SSH repository URL" >&2
+  exit 1
+}
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+printf '%s\n' "$CHEF_LIBRARY_DEPLOY_KEY" > "$work/key"
+unset CHEF_LIBRARY_DEPLOY_KEY
+curl -fsS https://api.github.com/meta | python3 -c '
+import json, sys
+keys = json.load(sys.stdin)["ssh_keys"]
+if not keys:
+    sys.exit("GitHub supplied no SSH host keys")
+for key in keys:
+    print("github.com", key)
+' > "$work/hosts"
+export GIT_SSH_COMMAND="ssh -F /dev/null -o HostName=ssh.github.com -p 443 -o HostKeyAlias=github.com -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$work/hosts' -i '$work/key'"
+git clone --quiet --depth 1 --no-tags -- "$CHEF_LIBRARY_REPOSITORY" "$work/library"
+rm -f "$work/key"
+unset GIT_SSH_COMMAND
+export CHEF_LIBRARY="$work/library"
+python3 -c 'from scripts.library_data import library_root; import sys; sys.exit(0 if any((library_root()/"data/recipes").glob("*.json")) else "The hosted recipe collection is empty")'
+bun run release

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    # ready_for_review is not in the default set: without it, a draft that
+    # becomes ready would never run the suite.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The required check. One job, because GitHub bills each job rounded up to a
+  # whole minute and `bun run check` takes seconds. A merge runs it again on
+  # main, the only check of the merged result, since a branch needn't be up to
+  # date to merge; only pull request runs cancel. Cloudflare Pages builds main
+  # itself.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The gitleaks action needs a paid license on an organization's repositories,
+      # so the CLI scans every commit this event adds, merge commits included.
+      - name: Secret scan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tgz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            range=HEAD
+          else
+            git cat-file -e "$BASE^{commit}" || { echo "Secret scan: the event's base commit $BASE is not in this checkout" >&2; exit 1; }
+            range="$BASE..HEAD"
+          fi
+          /tmp/gitleaks git --log-opts="--diff-merges=first-parent $range" --redact --exit-code 1 .
+
+      # Ubuntu delegates SVG input to rsvg-convert. ImageMagick 6 calls its CLI `convert`.
+      - name: Install ImageMagick
+        run: |
+          command -v magick && command -v rsvg-convert && exit 0
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick librsvg2-bin
+          command -v magick || sudo ln -s "$(command -v convert)" /usr/local/bin/magick
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+      - run: bun run check
