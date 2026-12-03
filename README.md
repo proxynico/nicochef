@@ -74,7 +74,7 @@ Git ignores the default library, generated catalog and built site. Back up the l
 
 ### Cloudflare D1
 
-To serve a private database on Cloudflare Pages, bind it to production as `CHEF_DB`, set the production build variable `CHEF_CATALOG=d1`, and build with `bun run release`. The site reads the approved recipes and preparation groups when a visitor opens it. Previews and local installations use their own collection.
+To serve a private database on Cloudflare Pages, bind it to production as `CHEF_DB`, set the production build variable `CHEF_CATALOG=d1`, and build with `bun run release`. The site reads the approved recipes and preparation groups when a visitor opens it. Previews and local installations use their own collection. To deploy after GitHub checks pass on `main`, save a Cloudflare Pages deploy hook for that branch as the GitHub Actions secret `CHEF_DEPLOY_HOOK` and turn off automatic production builds in Pages.
 
 To populate a new database from a local library, choose it explicitly and run:
 

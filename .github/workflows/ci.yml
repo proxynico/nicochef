@@ -20,8 +20,7 @@ jobs:
   # The required check. One job, because GitHub bills each job rounded up to a
   # whole minute and `bun run check` takes seconds. A merge runs it again on
   # main, the only check of the merged result, since a branch needn't be up to
-  # date to merge; only pull request runs cancel. Cloudflare Pages builds main
-  # itself.
+  # date to merge; only pull request runs cancel.
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -61,3 +60,12 @@ jobs:
 
       - run: bun install --frozen-lockfile
       - run: bun run check
+
+      - name: Request a production build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_HOOK: ${{ secrets.CHEF_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$DEPLOY_HOOK" ]; then
+            printf 'url = "%s"\n' "$DEPLOY_HOOK" | curl --config - --request POST --fail --silent --show-error --output /dev/null
+          fi
